@@ -1,167 +1,356 @@
-// Prisma schema mirroring blueprint §4 SQL
+// SILUETA — Prisma Schema
+// Database: Supabase PostgreSQL (EU)
+
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
-model User {
-  id                   String   @id @default(uuid()) @db.Uuid
-  clerkId              String   @unique @map("clerk_id")
-  email                String   @unique
-  firstName            String?  @map("first_name")
-  lastName             String?  @map("last_name")
-  preferredLanguage    String   @default("en") @map("preferred_language")
-  bodyScanCompleted    Boolean  @default(false) @map("body_scan_completed")
-  onboardingCompleted  Boolean  @default(false) @map("onboarding_completed")
-  createdAt            DateTime @default(now()) @map("created_at")
-  updatedAt            DateTime @updatedAt @map("updated_at")
+// ============================================
+// USERS & AUTHENTICATION
+// ============================================
 
-  bodyMeasurements BodyMeasurement[]
-  wardrobeItems    WardrobeItem[]
-  outfits          Outfit[]
-  recommendations  OutfitRecommendation[]
-  alerts           SmartAlert[]
-  followers        UserFollow[] @relation("Following")
-  following        UserFollow[] @relation("Follower")
-  shares           OutfitShare[]
-  apiKeys          ApiKey[]
+model User {
+  id                    String    @id @default(cuid())
+  clerkId               String    @unique
+  email                 String    @unique
+  firstName             String?
+  lastName              String?
+  avatarUrl             String?
+  bio                   String?
+  preferredLanguage     String    @default("en") // en, es, fr
+  profileVisibility     String    @default("private") // private, public, friends
+  
+  bodyScanCompleted     Boolean   @default(false)
+  onboardingCompleted   Boolean   @default(false)
+  
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  deletedAt             DateTime?
+
+  // Relations
+  bodyMeasurements      BodyMeasurement[]
+  wardrobeItems         WardrobeItem[]
+  outfits               Outfit[]
+  recommendations       OutfitRecommendation[]
+  smartAlerts           SmartAlert[]
+  followedBy            UserFollows[] @relation("FollowedBy")
+  following             UserFollows[] @relation("Following")
+  outfitShares          OutfitShare[]
+  outfitComments        OutfitComment[]
+  outfitLikes           OutfitLike[]
+  apiKeys               ApiKey[]
 
   @@map("users")
 }
 
+// ============================================
+// BODY MEASUREMENTS & AVATAR
+// ============================================
+
 model BodyMeasurement {
-  id              String   @id @default(uuid()) @db.Uuid
-  userId          String   @map("user_id") @db.Uuid
-  scanDate        DateTime @default(now()) @map("scan_date")
-  photoUrl        String   @map("photo_url")
-  avatarMeshUrl   String?  @map("avatar_mesh_url")
-  height          Decimal? @db.Decimal(5, 2)
-  chest           Decimal? @db.Decimal(5, 2)
-  waist           Decimal? @db.Decimal(5, 2)
-  hips            Decimal? @db.Decimal(5, 2)
-  confidenceScore Decimal? @map("confidence_score") @db.Decimal(3, 2)
-  scanQuality     String?  @map("scan_quality")
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  scanDate          DateTime  @default(now())
+  photoUrl          String
+  avatarMeshUrl     String?
+  
+  height            Decimal?  @db.Decimal(5, 2)
+  chest             Decimal?  @db.Decimal(5, 2)
+  waist             Decimal?  @db.Decimal(5, 2)
+  hips              Decimal?  @db.Decimal(5, 2)
+  shoulderWidth     Decimal?  @db.Decimal(5, 2)
+  armLength         Decimal?  @db.Decimal(5, 2)
+  inseam            Decimal?  @db.Decimal(5, 2)
+  
+  confidenceScore   Decimal   @db.Decimal(3, 2)
+  scanQuality       String?   // poor, fair, good, excellent
+  
+  createdAt         DateTime  @default(now())
+  
+  @@index([userId])
   @@map("body_measurements")
 }
 
+// ============================================
+// WARDROBE ITEMS
+// ============================================
+
 model WardrobeItem {
-  id              String   @id @default(uuid()) @db.Uuid
-  userId          String   @map("user_id") @db.Uuid
-  name            String?
-  category        String
-  type            String?
-  color           String?
-  season          String?
-  photoUrl        String   @map("photo_url")
-  clothingMeshUrl String?  @map("clothing_mesh_url")
-  sizeLabel       String?  @map("size_label")
-  brand           String?
-  createdAt       DateTime @default(now()) @map("created_at")
-
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  topOutfits  Outfit[] @relation("TopItem")
-  bottomOutfits Outfit[] @relation("BottomItem")
-  shoesOutfits Outfit[] @relation("ShoesItem")
-
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  name              String?
+  description       String?
+  category          String    // shirt, pants, dress, jacket, shoes, accessory, hairstyle, makeup
+  type              String?   // t-shirt, jeans, blazer, sneakers, etc
+  color             String?
+  colorHex          String?   @db.Char(7)
+  pattern           String?   // solid, striped, floral, etc
+  
+  season            String    // spring, summer, fall, winter, all_season
+  
+  photoUrl          String
+  photoThumbnailUrl String?
+  clothingMeshUrl   String?
+  
+  sizeLabel         String?   // XS, S, M, L, XL, custom
+  chestWidth        Decimal?  @db.Decimal(5, 2)
+  sleeveLength      Decimal?  @db.Decimal(5, 2)
+  itemLength        Decimal?  @db.Decimal(5, 2)
+  
+  aiDetectedCategory String?
+  aiConfidence      Decimal?  @db.Decimal(3, 2)
+  aiVerified        Boolean   @default(false)
+  
+  brand             String?
+  priceUsd          Decimal?  @db.Decimal(10, 2)
+  purchaseDate      DateTime?
+  purchaseUrl       String?
+  
+  condition         String?   // like_new, good, fair, worn
+  careInstructions  String?
+  tags              String[]  // JSON array equivalent
+  notes             String?
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  deletedAt         DateTime?
+  
+  // Relations
+  outfitsAsTop      Outfit[] @relation("TopItem")
+  outfitsAsBottom   Outfit[] @relation("BottomItem")
+  outfitsAsShoes    Outfit[] @relation("ShoesItem")
+  
+  @@index([userId])
+  @@index([category])
+  @@index([season])
   @@map("wardrobe_items")
 }
 
+// ============================================
+// OUTFITS (Combinations)
+// ============================================
+
 model Outfit {
-  id               String   @id @default(uuid()) @db.Uuid
-  userId           String   @map("user_id") @db.Uuid
-  name             String?
-  topItemId        String?  @map("top_item_id") @db.Uuid
-  bottomItemId     String?  @map("bottom_item_id") @db.Uuid
-  shoesItemId      String?  @map("shoes_item_id") @db.Uuid
-  hairstyleId      String?  @map("hairstyle_id")
-  makeupId         String?  @map("makeup_id")
-  occasion         String?
-  weatherCondition String?  @map("weather_condition")
-  aiSuggested      Boolean  @default(false) @map("ai_suggested")
-  createdAt        DateTime @default(now()) @map("created_at")
-
-  user            User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  topItem         WardrobeItem?          @relation("TopItem", fields: [topItemId], references: [id])
-  bottomItem      WardrobeItem?          @relation("BottomItem", fields: [bottomItemId], references: [id])
-  shoesItem       WardrobeItem?          @relation("ShoesItem", fields: [shoesItemId], references: [id])
-  recommendations OutfitRecommendation[]
-  shares          OutfitShare[]
-
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  name              String?
+  description       String?
+  
+  topItemId         String?
+  topItem           WardrobeItem? @relation("TopItem", fields: [topItemId], references: [id])
+  
+  bottomItemId      String?
+  bottomItem        WardrobeItem? @relation("BottomItem", fields: [bottomItemId], references: [id])
+  
+  shoesItemId       String?
+  shoesItem         WardrobeItem? @relation("ShoesItem", fields: [shoesItemId], references: [id])
+  
+  accessoryIds      String[]  // Array of IDs
+  hairstyleId       String?
+  makeupId          String?
+  
+  occasion          String?   // casual, work, date, party, wedding
+  weatherCondition  String?   // hot, warm, cool, cold
+  mood              String?   // energetic, calm, creative, formal
+  
+  aiSuggested       Boolean   @default(false)
+  aiConfidence      Decimal?  @db.Decimal(3, 2)
+  aiReasoning       String?
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  likesCount        Int       @default(0)
+  viewsCount        Int       @default(0)
+  
+  // Relations
+  recommendations   OutfitRecommendation[]
+  shares            OutfitShare[]
+  
+  @@index([userId])
+  @@index([occasion])
   @@map("outfits")
 }
 
+// ============================================
+// OUTFIT RECOMMENDATIONS
+// ============================================
+
 model OutfitRecommendation {
-  id          String   @id @default(uuid()) @db.Uuid
-  userId      String   @map("user_id") @db.Uuid
-  outfitId    String?  @map("outfit_id") @db.Uuid
-  contextJson Json?    @map("context_json")
-  userRating  Int?     @map("user_rating")
-  createdAt   DateTime @default(now()) @map("created_at")
-
-  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  outfit Outfit? @relation(fields: [outfitId], references: [id])
-
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  requestedAt       DateTime  @default(now())
+  contextJson       String?   // JSON: occasion, weather, mood, etc
+  
+  outfitId          String?
+  outfit            Outfit?   @relation(fields: [outfitId], references: [id])
+  
+  aiPromptUsed      String?
+  aiResponse        String?   // Full Claude API response
+  
+  userRating        Int?      // 1-5
+  feedbackText      String?
+  wasWorn           Boolean   @default(false)
+  
+  createdAt         DateTime  @default(now())
+  
+  @@index([userId])
+  @@index([createdAt])
   @@map("outfit_recommendations")
 }
 
+// ============================================
+// SMART ALERTS
+// ============================================
+
 model SmartAlert {
-  id        String   @id @default(uuid()) @db.Uuid
-  userId    String   @map("user_id") @db.Uuid
-  alertType String?  @map("alert_type")
-  message   String?
-  severity  String?
-  dismissed Boolean  @default(false)
-  createdAt DateTime @default(now()) @map("created_at")
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  alertType         String    // missing_category, condition_warning, seasonal_suggestion
+  categoryMissing   String?
+  message           String
+  severity          String    // info, warning, urgent
+  
+  dismissed         Boolean   @default(false)
+  dismissedAt       DateTime?
+  createdAt         DateTime  @default(now())
+  
+  @@index([userId])
+  @@index([dismissed])
   @@map("smart_alerts")
 }
 
-model UserFollow {
-  followerId  String   @map("follower_id") @db.Uuid
-  followingId String   @map("following_id") @db.Uuid
-  createdAt   DateTime @default(now()) @map("created_at")
+// ============================================
+// SOCIAL FEATURES
+// ============================================
 
-  follower  User @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
-  following User @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
-
+model UserFollows {
+  followerId        String
+  follower          User      @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)
+  
+  followingId       String
+  following         User      @relation("FollowedBy", fields: [followingId], references: [id], onDelete: Cascade)
+  
+  createdAt         DateTime  @default(now())
+  
   @@id([followerId, followingId])
+  @@index([followerId])
+  @@index([followingId])
   @@map("user_follows")
 }
 
 model OutfitShare {
-  id              String   @id @default(uuid()) @db.Uuid
-  outfitId        String   @map("outfit_id") @db.Uuid
-  sharedByUserId  String   @map("shared_by_user_id") @db.Uuid
-  shareToken      String   @unique @map("share_token")
-  isPublic        Boolean  @default(true) @map("is_public")
-  createdAt       DateTime @default(now()) @map("created_at")
-
-  outfit       Outfit @relation(fields: [outfitId], references: [id], onDelete: Cascade)
-  sharedByUser User   @relation(fields: [sharedByUserId], references: [id], onDelete: Cascade)
-
+  id                String    @id @default(cuid())
+  outfitId          String
+  outfit            Outfit    @relation(fields: [outfitId], references: [id], onDelete: Cascade)
+  
+  sharedByUserId    String
+  sharedByUser      User      @relation(fields: [sharedByUserId], references: [id], onDelete: Cascade)
+  
+  shareToken        String    @unique
+  isPublic          Boolean   @default(true)
+  
+  shareCount        Int       @default(0)
+  viewCount         Int       @default(0)
+  createdAt         DateTime  @default(now())
+  
+  // Relations
+  comments          OutfitComment[]
+  likes             OutfitLike[]
+  
+  @@index([outfitId])
+  @@index([shareToken])
   @@map("outfit_shares")
 }
 
+model OutfitComment {
+  id                String    @id @default(cuid())
+  outfitShareId     String
+  outfitShare       OutfitShare @relation(fields: [outfitShareId], references: [id], onDelete: Cascade)
+  
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  content           String
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  
+  @@index([outfitShareId])
+  @@index([userId])
+  @@map("outfit_comments")
+}
+
+model OutfitLike {
+  outfitShareId     String
+  outfitShare       OutfitShare @relation(fields: [outfitShareId], references: [id], onDelete: Cascade)
+  
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt         DateTime  @default(now())
+  
+  @@id([outfitShareId, userId])
+  @@index([outfitShareId])
+  @@map("outfit_likes")
+}
+
+// ============================================
+// API KEYS (For SDK/Retailers)
+// ============================================
+
 model ApiKey {
-  id           String   @id @default(uuid()) @db.Uuid
-  userId       String?  @map("user_id") @db.Uuid
-  retailerName String?  @map("retailer_name")
-  keyHash      String   @unique @map("key_hash")
-  scopes       String[]
-  isActive     Boolean  @default(true) @map("is_active")
-  createdAt    DateTime @default(now()) @map("created_at")
-
-  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
-
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  retailerName      String?
+  keyHash           String    @unique
+  keyPrefix         String    @db.Char(10)
+  
+  scopes            String[]  // read:wardrobe, create:outfits, etc
+  rateLimitRequests Int       @default(1000)
+  rateLimitWindow   Int       @default(60)
+  
+  isActive          Boolean   @default(true)
+  lastUsedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  expiresAt         DateTime?
+  
+  @@index([userId])
+  @@index([keyPrefix])
   @@map("api_keys")
+}
+
+// ============================================
+// BETA INVITATIONS
+// ============================================
+
+model BetaInvite {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  inviteToken       String    @unique
+  
+  invitedByUserId   String?
+  createdAt         DateTime  @default(now())
+  acceptedAt        DateTime?
+  acceptedByUserId  String?
+  
+  @@index([email])
+  @@index([inviteToken])
+  @@index([acceptedAt])
+  @@map("beta_invites")
 }

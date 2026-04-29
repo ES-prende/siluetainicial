@@ -24,6 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <Link href="/app/recommendations" className="hover:text-teal transition-colors">✨ Stylist</Link>
           <Link href="/app/calendar"        className="hover:text-teal transition-colors">📅 Calendar</Link>
           <Link href="/app/sustainability"  className="hover:text-teal transition-colors">🌿 Eco</Link>
+          <Link href="/app/social"          className="hover:text-teal transition-colors">👥 Social</Link>
           <Link href="/app/body-timeline"   className="hover:text-teal transition-colors">📏 Body</Link>
           <Link href="/app/settings"        className="hover:text-teal transition-colors">Settings</Link>
           <SignOutButton>

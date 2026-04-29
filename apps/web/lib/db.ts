@@ -9,3 +9,6 @@ export const db =
   })
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db
+
+// Re-export as prisma for backward compatibility
+export const prisma = db

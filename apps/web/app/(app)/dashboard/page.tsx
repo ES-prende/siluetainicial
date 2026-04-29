@@ -1,11 +1,11 @@
 import { currentUser } from '@/lib/auth/current-user'
-import { redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 
 export default async function DashboardPage() {
   const user = await currentUser()
 
   if (!user) {
-    redirect('/sign-in')
+    notFound()
   }
 
   return (

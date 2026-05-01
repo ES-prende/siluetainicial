@@ -88,7 +88,7 @@ export default async function DashboardPage() {
       {/* Smart alerts */}
       {smartAlerts.length > 0 && (
         <div className="space-y-2">
-          {smartAlerts.map(alert => (
+          {smartAlerts.map((alert: { id: string; message: string }) => (
             <div key={alert.id}
               className="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
               <span className="text-lg">🔔</span>

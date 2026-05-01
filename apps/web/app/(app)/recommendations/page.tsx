@@ -176,7 +176,7 @@ export default function RecommendationsPage() {
                   className="flex-1 bg-black text-white py-2 rounded-lg text-sm font-bold hover:opacity-90">
                   💾 Save
                 </button>
-                <a href="/app/try-on"
+                <a href="/try-on"
                   className="flex-1 border-2 border-black py-2 rounded-lg text-sm font-bold text-center hover:bg-gray-50">
                   🧍 Try On
                 </a>

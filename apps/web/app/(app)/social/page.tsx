@@ -55,7 +55,7 @@ export default function SocialPage() {
           <h1 className="text-3xl font-bold">Community</h1>
           <p className="text-gray-500 text-sm mt-1">Style inspiration from the SILUETA community.</p>
         </div>
-        <a href="/app/try-on"
+        <a href="/try-on"
           className="bg-black text-white px-4 py-2 rounded-xl text-sm font-bold hover:opacity-90">
           + Share outfit
         </a>

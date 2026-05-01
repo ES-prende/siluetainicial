@@ -37,19 +37,19 @@ export default async function DashboardPage() {
   const greeting  = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
 
   const STATS = [
-    { label: 'Wardrobe items', value: wardrobeCount, icon: '👗', href: '/app/wardrobe' },
-    { label: 'Saved outfits',  value: outfitCount,   icon: '✨', href: '/app/try-on'  },
-    { label: 'Body scans',     value: scanCount,      icon: '📏', href: '/app/body-timeline' },
-    { label: 'Shared looks',   value: shareCount,     icon: '👥', href: '/app/social'  },
+    { label: 'Wardrobe items', value: wardrobeCount, icon: '👗', href: '/wardrobe' },
+    { label: 'Saved outfits',  value: outfitCount,   icon: '✨', href: '/try-on'  },
+    { label: 'Body scans',     value: scanCount,      icon: '📏', href: '/body-timeline' },
+    { label: 'Shared looks',   value: shareCount,     icon: '👥', href: '/social'  },
   ]
 
   const QUICK_ACTIONS = [
-    { label: '📸 Body Scan',  href: '/app/onboarding/body-scan', primary: true  },
-    { label: '+ Add Item',    href: '/app/wardrobe/upload',       primary: true  },
-    { label: '🧍 Try-On',    href: '/app/try-on',                primary: false },
-    { label: '✨ AI Stylist', href: '/app/recommendations',       primary: false },
-    { label: '📅 Calendar',  href: '/app/calendar',              primary: false },
-    { label: '🌿 Eco Score', href: '/app/sustainability',        primary: false },
+    { label: '📸 Body Scan',  href: '/onboarding/body-scan', primary: true  },
+    { label: '+ Add Item',    href: '/wardrobe/upload',       primary: true  },
+    { label: '🧍 Try-On',    href: '/try-on',                primary: false },
+    { label: '✨ AI Stylist', href: '/recommendations',       primary: false },
+    { label: '📅 Calendar',  href: '/calendar',              primary: false },
+    { label: '🌿 Eco Score', href: '/sustainability',        primary: false },
   ]
 
   const CAT_COLOR: Record<string, string> = {
@@ -58,10 +58,10 @@ export default async function DashboardPage() {
   }
 
   const steps = [
-    { label: 'Body Scan',        done: user.bodyScanCompleted, href: '/app/onboarding/body-scan' },
-    { label: 'First item added', done: wardrobeCount > 0,       href: '/app/wardrobe/upload'      },
-    { label: 'First outfit',     done: outfitCount   > 0,       href: '/app/try-on'               },
-    { label: 'AI recommendation',done: false,                   href: '/app/recommendations'      },
+    { label: 'Body Scan',        done: user.bodyScanCompleted, href: '/onboarding/body-scan' },
+    { label: 'First item added', done: wardrobeCount > 0,       href: '/wardrobe/upload'      },
+    { label: 'First outfit',     done: outfitCount   > 0,       href: '/try-on'               },
+    { label: 'AI recommendation',done: false,                   href: '/recommendations'      },
   ]
   const progress = steps.filter(s => s.done).length
 
@@ -150,14 +150,14 @@ export default async function DashboardPage() {
         <div className="bg-white border border-gray-200 rounded-2xl p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-bold">Recent Items</h2>
-            <Link href="/app/wardrobe" className="text-xs text-gray-400 hover:text-black underline">
+            <Link href="/wardrobe" className="text-xs text-gray-400 hover:text-black underline">
               See all →
             </Link>
           </div>
           {recentItems.length === 0 ? (
             <div className="text-center py-6">
               <p className="text-gray-400 text-sm">No items yet.</p>
-              <Link href="/app/wardrobe/upload"
+              <Link href="/wardrobe/upload"
                 className="text-xs font-bold underline mt-1 block text-gray-500 hover:text-black">
                 Add your first item →
               </Link>

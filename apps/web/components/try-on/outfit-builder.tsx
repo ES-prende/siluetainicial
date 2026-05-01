@@ -195,7 +195,7 @@ export function OutfitBuilder({ initialItems = [], onSave }: OutfitBuilderProps)
                   className="flex-1 bg-black text-white py-2.5 rounded-xl font-bold hover:opacity-90 text-sm disabled:opacity-40">
                   {saved ? '✅ Saved!' : saving ? 'Saving...' : '💾 Save Outfit'}
                 </button>
-                <a href="/app/recommendations"
+                <a href="/recommendations"
                   className="flex-1 border-2 border-black py-2.5 rounded-xl font-bold text-center text-sm hover:bg-gray-50">
                   ✨ AI Suggestions
                 </a>
@@ -223,7 +223,7 @@ function ItemSection({
         <p className="font-bold text-sm mb-2">{label}</p>
         <p className="text-xs text-gray-400 italic">
           No {label.toLowerCase()} in wardrobe —{' '}
-          <a href="/app/wardrobe/upload" className="underline">add some</a>
+          <a href="/wardrobe/upload" className="underline">add some</a>
         </p>
       </div>
     )

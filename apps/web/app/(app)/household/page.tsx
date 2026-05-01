@@ -232,7 +232,7 @@ export default function HouseholdPage() {
               <p className="text-xs text-gray-500 mt-1">
                 Try anyone's item on your own avatar before borrowing.
               </p>
-              <a href="/app/try-on" className="mt-3 text-xs font-bold underline block">Try now →</a>
+              <a href="/try-on" className="mt-3 text-xs font-bold underline block">Try now →</a>
             </div>
           </div>
         </div>

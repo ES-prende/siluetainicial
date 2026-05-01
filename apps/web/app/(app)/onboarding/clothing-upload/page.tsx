@@ -15,8 +15,8 @@ export default function ClothingUploadPage() {
       <ClothingUpload />
 
       <div className="mt-8 flex justify-between items-center text-sm text-gray-400">
-        <Link href="/app/onboarding/body-scan" className="hover:text-black">← Back</Link>
-        <Link href="/app/wardrobe" className="hover:text-black">Skip → View Wardrobe</Link>
+        <Link href="/onboarding/body-scan" className="hover:text-black">← Back</Link>
+        <Link href="/wardrobe" className="hover:text-black">Skip → View Wardrobe</Link>
       </div>
     </div>
   )

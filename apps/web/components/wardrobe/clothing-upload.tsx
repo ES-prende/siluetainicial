@@ -41,7 +41,7 @@ export function ClothingUpload() {
     setState('saving')
     await new Promise(r => setTimeout(r, 800))
     setState('done')
-    setTimeout(() => router.push('/app/wardrobe'), 1000)
+    setTimeout(() => router.push('/wardrobe'), 1000)
   }
 
   const SEASONS = [

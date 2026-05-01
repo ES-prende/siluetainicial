@@ -146,7 +146,7 @@ export default function BodyTimelinePage() {
           <p className="text-white font-bold">Ready for a new scan?</p>
           <p className="text-gray-400 text-sm">Keep your measurements up to date.</p>
         </div>
-        <a href="/app/onboarding/body-scan"
+        <a href="/onboarding/body-scan"
           className="bg-white text-black px-5 py-2 rounded-xl font-bold text-sm hover:opacity-90">
           📸 Scan Now
         </a>

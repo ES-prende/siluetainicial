@@ -52,7 +52,7 @@ export default function BodyScanPage() {
             <p>✅ Confidence: <strong>87%</strong></p>
           </div>
           <a
-            href="/app/onboarding/clothing-upload"
+            href="/onboarding/clothing-upload"
             className="block bg-black text-white py-3 rounded-lg font-bold hover:opacity-90"
           >
             Next: Upload Clothing →

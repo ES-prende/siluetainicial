@@ -50,7 +50,7 @@ export default async function WardrobePage() {
             {items.length} items organized by category and season
           </p>
         </div>
-        <Link href="/app/wardrobe/upload"
+        <Link href="/wardrobe/upload"
           className="bg-black text-white px-5 py-2 rounded-xl font-bold hover:opacity-90 text-sm">
           + Add Item
         </Link>
@@ -98,19 +98,19 @@ export default async function WardrobePage() {
 
       {/* Quick actions */}
       <div className="flex gap-3 flex-wrap">
-        <Link href="/app/try-on"
+        <Link href="/try-on"
           className="flex items-center gap-2 bg-black text-white px-4 py-2 rounded-xl text-sm font-bold hover:opacity-90">
           🧍 Try On
         </Link>
-        <Link href="/app/sustainability"
+        <Link href="/sustainability"
           className="flex items-center gap-2 border-2 border-gray-200 px-4 py-2 rounded-xl text-sm font-bold hover:border-black">
           🌿 Eco Score
         </Link>
-        <Link href="/app/calendar"
+        <Link href="/calendar"
           className="flex items-center gap-2 border-2 border-gray-200 px-4 py-2 rounded-xl text-sm font-bold hover:border-black">
           📅 Plan Week
         </Link>
-        <Link href="/app/recommendations"
+        <Link href="/recommendations"
           className="flex items-center gap-2 border-2 border-gray-200 px-4 py-2 rounded-xl text-sm font-bold hover:border-black">
           ✨ AI Stylist
         </Link>
@@ -128,7 +128,7 @@ export default async function WardrobePage() {
           <p className="text-6xl">👔</p>
           <p className="text-xl font-bold">Your wardrobe is empty</p>
           <p className="text-gray-500">Upload your first clothing item to get started.</p>
-          <Link href="/app/wardrobe/upload"
+          <Link href="/wardrobe/upload"
             className="inline-block bg-black text-white px-6 py-3 rounded-xl font-bold hover:opacity-90">
             + Add First Item
           </Link>
